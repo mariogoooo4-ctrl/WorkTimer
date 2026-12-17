@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Звънец</title>
+<link rel="icon" href="icons/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="icons/icon-small.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#151312">
+<meta name="description" content="Звънец, който звъни всеки ден в избрани часове с песен от YouTube.">
+<link rel="stylesheet" href="fonts/geologica.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<!--
+  Markup contract (see view.js):
+    data-text="key"     text from the view model
+    data-label="key"    aria-label from the view model
+    data-if="key"       hidden unless the key is true
+    data-action="name"  a button that runs the action
+    data-el="name"      elements the code needs by name
+    data-face="name"    canvases drawn by dot-screen.js
+  body carries data-state, data-connection, data-sound, data-window, data-ring-kind, data-ring-sound, data-empty, --volume.
+-->
+<body data-state="none" data-connection="connecting" data-sound="checking">
+<main class="dev">
+ <section class="scr">
+  <div class="top">
+   <div><p class="status" data-text="status"></p><p class="reason" data-if="statusReason" data-text="statusReason" hidden></p></div>
+   <p class="side-note idle-top" data-if="doneToday" hidden>За днес приключихме.</p>
+   <button type="button" class="key idle-top" data-if="snoozed" data-action="cancel-snooze" hidden>Не звъни пак</button>
+   <p class="auto" data-if="ringing" data-text="autoStop" hidden></p>
+  </div>
+
+  <div class="unlock-panel" data-if="soundPanel" role="group" aria-labelledby="sound-title" hidden>
+   <h2 id="sound-title">Звукът още не е пуснат</h2>
+   <p>Браузърът иска едно натискане. Без него звънецът няма да се чуе.</p>
+   <p class="err" data-if="unlockFailed" data-text="unlockFailed" hidden></p>
+   <button type="button" class="key or" data-action="unlock">Пусни звука</button>
+   <p class="quiet-next" data-text="screenLabel"></p>
+  </div>
+
+  <div class="next" role="img" data-label="screenLabel">
+   <canvas class="f-label" data-face="label" aria-hidden="true"></canvas>
+   <canvas class="f-count" data-face="count" aria-hidden="true"></canvas>
+   <canvas class="f-wave" data-face="wave" aria-hidden="true"></canvas>
+  </div>
+  <div class="msg" data-if="noBells" hidden><p class="big" data-text="noBells"></p></div>
+
+  <div class="strip" data-if="notice" hidden><div><p data-if="missed" data-text="missed" hidden></p><p data-if="settingsReset" hidden>Настройките бяха повредени. Върнах звънците по подразбиране.</p></div><button type="button" class="key" data-action="dismiss-notice">Добре</button></div>
+  <p class="note" data-if="controls" hidden>Звъни само докато тази страница е отворена и компютърът не спи. Ако е на заден план, звъни с резервния звук.</p>
+
+  <div class="ring-head">
+   <canvas class="f-ring" data-face="ring" aria-hidden="true"></canvas>
+   <h2 class="ring-msg" id="ring-title" data-text="screenLabel"></h2>
+   <p class="ring-msg" data-if="ringMessage" data-text="ringMessage" hidden></p>
+  </div>
+  <canvas class="f-art" data-face="art" aria-hidden="true"></canvas>
+  <!-- YouTube. Never moved by script, never covered; at least 200x200. Only CSS changes between idle and ringing. -->
+  <div class="player" data-el="player"></div>
+ </section>
+
+ <section class="side">
+  <div class="head"><h1 tabindex="-1" data-el="heading">Звънец</h1><svg class="mark" viewBox="0 0 30 26" aria-hidden="true"><path d="M6 15V12a9 9 0 0 1 18 0v3Z" fill="#1C1A18"/><rect x="3" y="17" width="24" height="3" rx="1.5" fill="#1C1A18"/><circle cx="15" cy="23.6" r="2.2" fill="#B93D00"/></svg></div>
+  <div class="bells" data-if="controls" hidden>
+   <h2 class="vh">Звънци</h2>
+   <p class="err save-err" data-if="saveFailed" data-text="saveFailed" hidden></p>
+   <ul class="list" data-el="bells"></ul>
+   <div class="foot"><div data-el="add-slot"></div><button type="button" class="key" data-if="canAdd" data-action="add" hidden>Добави звънец</button></div>
+  </div>
+  <div class="keys">
+   <button type="button" class="key or unlock" data-if="ringBlocked" data-action="unlock" hidden>Пусни звука</button>
+   <button type="button" class="key or stop" data-action="stop" data-el="stop"><span data-text="stopLabel"></span> <kbd>Enter</kbd></button>
+   <button type="button" class="key snooze" data-if="canSnooze" data-action="snooze" hidden><span>Отложи с&nbsp;5&nbsp;мин</span> <kbd>Esc</kbd></button>
+  </div>
+ </section>
+
+ <section class="low" data-if="controls" hidden>
+  <div class="holes" aria-hidden="true"></div>
+  <div class="vol"><div><label for="volume">Сила на звука</label><output for="volume" data-text="volume"></output></div>
+   <input id="volume" data-el="volume" type="range" min="0" max="100" aria-describedby="volume-warning"><p class="err" id="volume-warning" data-if="volumeZero" data-text="volumeWarning" hidden></p></div>
+  <button type="button" class="key" data-if="canTest" data-action="test" hidden>Пробвай звука</button>
+ </section>
+ <div class="vh" role="alert" data-el="alert"></div><div class="vh" role="status" aria-atomic="false" data-el="announcer"></div>
+</main>
+
+<template data-el="bell-template"><li class="bell">
+ <button type="button" class="switch" role="switch" data-action="toggle"><span aria-hidden="true"></span></button>
+ <span class="bell-time" data-text="time"></span><span class="badge" data-if="next">Следващ</span><span class="badge" data-if="off">Изключен</span><span class="badge on">Включен</span>
+ <button type="button" class="icon" data-action="edit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16l.8-3.4L13 4.4a1.5 1.5 0 0 1 2.1 0l.5.5a1.5 1.5 0 0 1 0 2.1l-8.2 8.2L4 16Z"/></svg></button>
+ <button type="button" class="icon" data-action="remove"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9m0-9l-9 9"/></svg></button>
+</li></template>
+<template data-el="removed-template"><li class="bell removed"><span data-text="removed"></span><button type="button" class="key" data-action="restore">Върни</button><button type="button" class="key" data-action="forget-removed">Добре</button></li></template>
+<template data-el="editor-template"><form class="editor" novalidate autocomplete="off">
+ <label for="bell-time-input">Час</label><input id="bell-time-input" type="text" maxlength="8" spellcheck="false" aria-describedby="bell-time-help bell-time-hint bell-time-error">
+ <button type="submit" class="key or">Запази</button><button type="button" class="key" data-action="cancel-edit">Отказ</button>
+ <p class="help" id="bell-time-help">Например 16:15</p>
+ <p class="hint" data-if="hint"><span id="bell-time-hint" data-text="hint"></span><br><button type="button" class="link" data-action="use-afternoon" data-text="afternoon"></button></p>
+ <p class="err" id="bell-time-error" data-if="error" data-text="error"></p>
+</form></template>
+<script src="dot-letters.js"></script>
+<script src="dot-screen.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>

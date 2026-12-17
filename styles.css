@@ -1,0 +1,169 @@
+/* Звънец, "Настолен". From design/round2/d.css; the reasons are in design/round2/final.md. */
+:root{
+ --ink:#1C1A18; --edge:#2A2622; --body-hi:#C6C1BB; --body:#B4AEA8; --body-lo:#A09A94;
+ --screen:#050505; --lit:#ECE8E1; --dim:#A8A39C; --line:#37342F;
+ --orange:#FF7A2A; --orange-hi:#FF9145; --orange-lo:#EC6A1C; --key-hi:#EDE8E2; --key-lo:#CFC8C0;
+ --grain:url(grain.png); --side:300px;
+}
+*,*::before,*::after{box-sizing:border-box}*{margin:0}html{scrollbar-width:thin;scrollbar-color:#6A655F transparent}html,body{height:100%}body{display:flow-root}
+[hidden]{display:none!important}
+body{overflow-x:hidden;background:radial-gradient(90% 70% at 50% 0,#312f2d,#181716 70%) #181716;color:var(--ink);font:400 14px/1.4 Geologica,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}button{background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+h1,h2{font-size:inherit;font-weight:inherit}ul{list-style:none;padding:0}canvas,svg{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 6px #000!important}
+h1:focus-visible{outline-offset:6px}
+
+/* ---------- body ---------- */
+.dev{position:relative;margin:14px;height:calc(100vh - 28px);min-height:572px;border-radius:44px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:minmax(0,1fr) 112px;
+ background:var(--grain),radial-gradient(120% 90% at 30% -10%,rgba(255,252,246,.28),transparent 60%),linear-gradient(176deg,var(--body-hi),var(--body) 46%,var(--body-lo));background-blend-mode:overlay,normal,normal;
+ box-shadow:inset 0 1px 0 rgba(255,252,246,.9),inset 0 3px 3px rgba(255,252,246,.28),inset 1.5px 0 1px rgba(255,252,246,.3),inset 0 -1px 0 rgba(30,24,18,.55),inset 0 -4px 5px rgba(30,24,18,.26),inset -2px 0 3px rgba(30,24,18,.2),0 1px 2px #000,0 24px 40px rgba(0,0,0,.6)}
+@media(min-resolution:1.5dppx){.dev{background-size:128px,auto,auto}}
+
+/* ---------- screen ---------- */
+.scr{position:relative;border-radius:27px;background:var(--screen);color:var(--lit);padding:22px 28px 20px;display:flex;flex-direction:column;min-width:0;min-height:0;
+ box-shadow:0 0 0 1.5px #1a1715,0 1.5px 0 1.5px rgba(255,252,246,.6),0 -1px 2px 2px rgba(30,24,18,.28)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:40px;font-size:15px}
+.status{display:flex;gap:10px;align-items:baseline;font-weight:500}
+.status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--lit)}
+[data-sound=fallback] .status::before,[data-sound=checking] .status::before{background:none;box-shadow:inset 0 0 0 2px var(--lit)}
+[data-sound=blocked] .status::before,[data-sound=muted] .status::before{height:3px;border-radius:2px;transform:translateY(-3px)}
+.reason{color:var(--dim)}.side-note{color:var(--dim);text-align:right}.auto{margin-left:auto;white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+/* digits show only when a bell is really armed or the sound is being checked */
+:is([data-state=idle],[data-state=tomorrow],[data-state=snoozed])[data-connection=online]:not([data-sound=blocked]) .next{display:flex}
+[data-sound=blocked] .msg,[data-sound=blocked]:not([data-state=ringing]) .status{display:none}
+/* no bell will ring, so do not promise sound; the "off", "lost" and "second window" messages still show */
+[data-state=none][data-connection=online]:not([data-window=second]):is([data-sound=ready],[data-sound=fallback]) :is(.status,.reason){visibility:hidden}
+.next,.msg{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.next{display:none}
+.f-label{width:100%;height:25px;margin-top:10px}.f-count{width:100%;flex:1;min-height:0;margin:20px 0}.f-wave{width:100%;height:96px;flex:none}
+.big{font-size:38px;line-height:1.18;letter-spacing:-.03em;font-weight:300;text-wrap:balance}
+.msg{justify-content:center;gap:8px}
+.note{font-size:14px;color:var(--dim);font-weight:300;margin-top:14px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:15px;font-weight:500}
+.strip+.note{margin-top:12px}
+/* sound blocked: the most prominent item on the device */
+.unlock-panel{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px}
+.unlock-panel h2{font-size:44px;line-height:1.06;letter-spacing:-.04em;font-weight:500;text-wrap:balance}.unlock-panel p{font-size:17px;max-width:44ch}
+.unlock-panel .key{height:76px;padding:0 34px;font-size:26px;letter-spacing:-.02em;border-radius:24px;margin-top:8px}
+.err{display:flex;gap:9px;font-weight:600}.err::before{content:"!";flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-content:center;font-size:14px;line-height:1;background:var(--ink);color:#fff}.scr .err::before{background:var(--lit);color:#000}
+.quiet-next{font-size:16px;color:var(--dim)}
+
+/* ---------- video: always the last child of .scr, never moved. Idle: laid out and loaded but not shown. ---------- */
+.player{position:absolute;left:28px;right:28px;bottom:20px;height:240px;min-width:200px;visibility:hidden}
+.player>*{display:block;width:100%;height:100%;border:0}
+.ring-head{flex:none}.f-ring{width:100%;height:46px;margin:8px 0 14px}.ring-msg{font-size:16px;font-weight:500;margin:0 0 12px}#ring-title:not([data-ring-kind=test] *){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-ring-sound=elsewhere] .f-ring{margin-top:16px}
+.f-art{display:none}
+[data-state=ringing] .player{position:static;flex:1 1 0;height:auto;min-height:200px;visibility:visible}
+/* backup sound: the video is stopped and hidden, the same area shows the bell drawn in dots */
+[data-ring-sound=fallback] .player,[data-ring-sound=elsewhere] .player{position:absolute;height:200px;visibility:hidden}
+[data-ring-sound=fallback] .f-art,[data-ring-sound=elsewhere] .f-art{display:block;flex:1 1 0;min-height:200px;width:100%}
+
+/* ---------- moulded keys ---------- */
+.key{position:relative;height:44px;padding:0 18px;border-radius:15px;font-weight:600;color:var(--ink);white-space:nowrap;
+ background:linear-gradient(180deg,var(--key-hi),var(--key-lo));box-shadow:0 0 0 2px var(--edge),inset 0 1.5px 0 #fff,inset 0 -3px 3px rgba(70,58,46,.25),0 5px 7px rgba(30,22,14,.4);transition:transform .08s,box-shadow .08s}
+.key:hover{filter:brightness(1.05)}.key:active{transform:translateY(2px);box-shadow:0 0 0 2px var(--edge),inset 0 2px 5px rgba(50,40,30,.45),0 1px 1px rgba(30,22,14,.4)}
+.key.or{background:linear-gradient(180deg,var(--orange-hi),var(--orange) 50%,var(--orange-lo));box-shadow:0 0 0 2px #2a1a10,inset 0 1.5px 0 #FFD0A8,inset 0 -3px 4px rgba(120,36,0,.3),0 5px 8px rgba(30,16,6,.4)}
+.key.or:active{box-shadow:0 0 0 2px #2a1a10,inset 0 3px 8px rgba(110,30,0,.5)}
+.scr .key{box-shadow:inset 0 1.5px 0 #fff,inset 0 -3px 3px rgba(70,58,46,.3)}.scr .key.or{box-shadow:inset 0 1.5px 0 #FFD0A8,inset 0 -4px 5px rgba(120,36,0,.3)}
+.scr .strip .key,.top .key{height:40px;flex:none}
+
+/* ---------- side column ---------- */
+.side{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:0;margin:-18px -18px -18px 18px}
+.head{flex:none;height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 20px;font-size:17px;font-weight:600;letter-spacing:-.01em}.mark{width:30px;height:26px}
+.bells{flex:1;min-height:0;display:flex;flex-direction:column}
+.list,.foot,.keys,.save-err{border-top:1.5px solid #4A443E;box-shadow:inset 0 1px 0 rgba(255,252,246,.75)}
+.save-err{padding:12px 20px}
+.list{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:4px 2px 4px 20px;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;overscroll-behavior:contain}
+.bell{flex:1 0 76px;max-height:104px;display:grid;grid-template-columns:84px 1fr 40px 40px;align-items:center;align-content:center;column-gap:0}
+.bell-time{grid-column:2;grid-row:1;padding-left:13px;font-size:26px;font-weight:500;letter-spacing:-.035em;line-height:1.15;font-variant-numeric:tabular-nums lining-nums}
+.bell:is([data-next=true],[data-enabled=false]) .badge.on{display:none}.badge{grid-column:2;grid-row:2;padding-left:14px;font-size:14px;line-height:19px}.bell[data-next=true] .badge{font-weight:700}
+.icon{grid-row:1/3;width:40px;height:40px;border-radius:12px}.icon svg{width:20px;height:20px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.icon:hover{background:rgba(28,26,24,.13)}.icon:active{background:rgba(28,26,24,.24)}
+/* switch: dark rim carries the 3:1 edge, knob position and the word carry the state */
+.switch{grid-column:1;grid-row:1/3;position:relative;width:84px;height:48px;border-radius:24px;background:linear-gradient(180deg,#2b2927,#5b5752 60%,#69645f);box-shadow:inset 0 0 0 2px var(--edge),inset 0 8px 8px rgba(0,0,0,.5),0 1.5px 0 rgba(255,252,246,.7)}
+.switch::before{content:"";position:absolute;right:15px;top:18px;width:12px;height:12px;border-radius:50%;border:2px solid #C9C4BD}
+.switch[aria-checked=true]{background:linear-gradient(180deg,#A63C08,#F26A1B 45%,#FF8330);box-shadow:inset 0 0 0 2px var(--edge),inset 0 7px 7px rgba(96,22,0,.5),0 1.5px 0 rgba(255,252,246,.7)}
+.switch[aria-checked=true]::before{left:17px;right:auto;top:16px;width:3px;height:16px;border:0;border-radius:2px;background:#FFE3CC}
+.switch span{position:absolute;left:3px;top:3px;width:42px;height:42px;border-radius:50%;border:4px solid transparent;transition:transform .2s cubic-bezier(.3,1.2,.5,1);
+ background:conic-gradient(from 135deg at 50% 0,rgba(150,142,134,.5) 90deg,transparent 0) 50% 50%/5px 4px padding-box,linear-gradient(#F3EFEA,#CFC9C2) 50% 50%/5px 4px padding-box,linear-gradient(170deg,#fffdf9,#aaa39b) border-box;box-shadow:0 0 0 1.5px var(--edge),0 4px 6px rgba(0,0,0,.45)}
+.switch[aria-checked=true] span{transform:translateX(36px)}.switch:hover span{filter:brightness(1.05)}.switch:active span{filter:brightness(.92)}
+.foot{flex:none;padding:17px 20px 22px}.foot .key{width:100%;height:48px;border-radius:16px}
+[data-empty=true] .list{display:none}[data-empty=true] .foot{flex:1}[data-empty=true] .foot>.key{background:linear-gradient(180deg,var(--orange-hi),var(--orange) 50%,var(--orange-lo));box-shadow:0 0 0 2px #2a1a10,inset 0 1.5px 0 #FFD0A8,inset 0 -3px 4px rgba(120,36,0,.3),0 5px 8px rgba(30,16,6,.4)}
+.removed{display:flex;flex-wrap:wrap;gap:9px 14px;align-content:center;max-height:none;flex-basis:96px;padding-right:8px}.removed span{width:100%;font-weight:500}.removed .key{flex:1;height:40px;border-radius:13px}
+/* inline editor, used both in a row and for a new bell */
+.editor{display:flex;flex-wrap:wrap;gap:11px 14px;width:100%;padding:10px 0}.list .editor{padding-right:8px}.editor label{width:100%;font-weight:600;margin-bottom:-3px}
+.editor input{width:100%;height:48px;border:0;border-radius:13px;background:#080808;color:var(--lit);padding:0 16px;font-size:24px;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--edge),0 1.5px 0 2px rgba(255,252,246,.6)}
+.editor input[aria-invalid=true]{box-shadow:inset 0 0 0 3px var(--orange),0 0 0 2px var(--edge)}
+.editor .key{flex:1;height:44px;border-radius:13px}.editor p{width:100%;font-weight:500}.editor:has(.hint:not([hidden]),.err:not([hidden])) .help{display:none}
+.link{min-height:28px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.bell[data-editing=true]{display:block;flex:0 0 auto;max-height:none}.foot .editor{padding:0}
+.list:has([data-editing]) .bell:not([data-editing]),.bells:has(.foot .editor) .bell{flex-basis:60px}
+
+/* ---------- lower strip ---------- */
+.low{grid-column:1;grid-row:2;display:flex;align-items:center;gap:18px;padding:16px 4px 0 8px}
+.holes{flex:none;width:60px;height:60px;background:radial-gradient(circle,#1a1715 2px,rgba(255,252,246,.5) 2.5px,transparent 3px) 0 0/10px 10px}
+.vol{flex:1;min-width:0;font-weight:500}.vol div{display:flex;justify-content:space-between}.vol output{font-weight:600;font-variant-numeric:tabular-nums}
+.vol input{appearance:none;background:none;cursor:pointer;display:block;width:100%;height:44px;border-radius:10px}
+.vol input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#141210 calc(var(--volume,.7)*100%),#4b4641 0);box-shadow:0 0 0 1px var(--edge),0 2px 0 rgba(255,252,246,.6)}
+.vol input::-webkit-slider-thumb{appearance:none;width:26px;height:38px;margin-top:-14px;border-radius:8px;background:linear-gradient(90deg,transparent 11.5px,#3a3430 11.5px 14.5px,transparent 14.5px),linear-gradient(180deg,#F4F0EA,#C0B9B1);box-shadow:0 0 0 2px var(--edge),inset 0 1.5px 0 #fff,0 5px 6px rgba(20,14,8,.45)}
+.low .key{height:54px;border-radius:17px;padding:0 15px}
+[data-sound=muted] .holes{display:none}[data-sound=muted] .vol input{height:40px}[data-sound=muted] .low{padding-top:8px}[data-sound=muted] .vol .err{margin-top:4px}.vol .err{line-height:1.3}
+
+/* ---------- ringing ---------- */
+.keys{flex:1;display:flex;flex-direction:column;gap:18px;padding:22px 26px 30px 20px;min-height:0}
+.keys .key{flex:1 1 0;height:auto;min-height:56px;border-radius:30px;padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;white-space:normal;font-size:24px;letter-spacing:-.02em;line-height:1.15}
+.keys .stop{flex-grow:1.9;font-size:58px;letter-spacing:-.045em;line-height:1}kbd{font:500 15px/1.2 Geologica,"Segoe UI",sans-serif;letter-spacing:0}
+.keys .unlock{flex-grow:1.7;font-size:34px;letter-spacing:-.035em;line-height:1.05}
+[data-ring-sound=blocked] .stop{flex-grow:1.2;font-size:38px}
+[data-ring-sound=blocked] .stop,[data-ring-kind=test] .stop{color:#fff;background:linear-gradient(180deg,#4b4743,#322f2c);box-shadow:0 0 0 2px #141210,inset 0 1.5px 0 rgba(255,255,255,.4),inset 0 -3px 3px rgba(0,0,0,.4),0 5px 7px rgba(30,22,14,.45)}
+[data-ring-kind=test] .stop{flex:0 0 46%;font-size:38px;line-height:1.05}
+[data-state=ringing] :is(.bells,.low .key,.idle-top,.next,.msg,.unlock-panel,.note,.strip,.reason){display:none!important}
+[data-state=ringing]:not([data-ring-sound=elsewhere]) .status{display:none}
+body:not([data-state=ringing]) :is(.keys,.ring-head,.f-art){display:none!important}
+
+/* ---------- the bell cannot ring from here: only the message is lit ---------- */
+:is([data-connection=off],[data-connection=lost],[data-window=second]):not([data-state=ringing]){
+ .scr{grid-column:1/3;grid-row:1/3;padding:40px 44px}.side{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.side>:not(.head),.low,.next,.msg,.unlock-panel,.note,.strip,.reason,.side-note{display:none!important}
+ .top{flex:1;align-items:center}.status{display:block;font-size:40px;line-height:1.2;letter-spacing:-.03em;font-weight:300;max-width:19ch;text-wrap:balance}
+ .status::before{display:block;width:44px;height:4px;border-radius:2px;transform:none;background:var(--lit);box-shadow:none;margin-bottom:28px}
+}
+[data-connection=off] .status::before{opacity:.45}
+
+/* ---------- motion ---------- */
+@media(prefers-reduced-motion:no-preference){
+ [data-state=ringing] .keys .key{animation:rise .5s cubic-bezier(.2,1.3,.4,1) backwards}.keys .key+.key{animation-delay:.09s}
+ @keyframes rise{from{transform:translateY(10px);filter:brightness(.6)}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- sizes ---------- */
+@media(min-width:860px) and (max-width:945px){.holes{display:none}:root{--side:288px}.low .key{padding:0 12px}.low{gap:14px}.foot,.list{padding-left:14px}}
+@media(min-width:860px) and (max-height:660px){.unlock-panel{gap:9px}.unlock-panel .key{height:68px;margin-top:4px}}
+@media(max-width:859px){
+ .dev{display:flex;flex-direction:column;height:auto;min-height:calc(100vh - 20px);margin:10px;padding:14px;border-radius:36px}
+ .scr{padding:14px 18px 16px;border-radius:23px}.top{min-height:32px;flex-wrap:wrap;gap:2px 12px}.f-label{height:19px}.f-count{flex:none;height:clamp(84px,22vw,190px);margin:16px 0}.f-wave{height:62px}.note{margin-top:10px}
+ .big{font-size:27px}.msg{min-height:210px}.unlock-panel{padding:14px 0 6px;gap:11px}.unlock-panel h2{font-size:33px}.unlock-panel p{font-size:16px}.unlock-panel .key{width:100%;height:68px;font-size:24px;margin-top:4px}
+ .player{left:8px;right:8px;bottom:8px;height:200px}.f-ring{height:34px;margin:4px 0 10px}.ring-msg{font-size:15px;margin-bottom:8px}
+ [data-state=ringing] .scr{padding-bottom:8px}[data-state=ringing]:not([data-ring-sound=fallback],[data-ring-sound=elsewhere]) .player{flex:none;height:auto;min-height:200px;max-height:300px;aspect-ratio:16/9;margin:0 -10px}
+ [data-ring-sound=fallback] .f-art,[data-ring-sound=elsewhere] .f-art{flex:none;height:200px}
+ .side{margin:14px -14px 0}.head{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}.list{flex:none;overflow:visible;padding:4px 14px 4px 20px}.bell{flex-basis:64px}.bells{flex:none}.foot{padding:14px 20px 4px}
+ .low{flex-wrap:wrap;gap:8px 16px;padding:12px 6px 6px;margin-top:8px}.holes{display:none}.vol{flex:1 1 100%}.low .key{flex:1}
+ [data-state=ringing] .side{flex:1}.keys{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(60px,1fr);grid-template-rows:minmax(80px,1.5fr);gap:16px;padding:16px 16px 4px}.keys .key{grid-column:1/3;max-height:170px;flex-direction:row;align-items:center;border-radius:23px;padding:0 22px;font-size:21px}.keys .stop{font-size:42px}.keys .unlock{font-size:27px}
+ [data-ring-sound=blocked] .keys .key:not(.unlock){grid-column:auto;padding:8px 16px;font-size:18px}[data-ring-sound=blocked] .keys .stop{font-size:26px!important}[data-ring-kind=test] .keys .stop{font-size:27px}
+ :is([data-connection=off],[data-connection=lost],[data-window=second]):not([data-state=ringing]){.scr{flex:1;padding:26px 24px}.status{font-size:29px}}
+}
+@media(max-width:859px) and (max-height:640px){[data-state=ringing] .player{aspect-ratio:auto!important;height:200px!important}}
+/* Very low window: Stop comes first, whatever else has to wait below the edge */
+@media(max-width:859px) and (max-height:460px){
+ [data-state=ringing] .side{order:-1;flex:none;margin:0 0 12px}[data-state=ringing] .keys{grid-template-rows:72px;grid-auto-rows:72px;gap:12px;padding:0}[data-state=ringing] .keys .key{grid-column:auto;min-height:0;font-size:18px;padding:8px 18px}[data-state=ringing] .keys .stop{font-size:30px}
+}
+/* Windows high contrast: system colours instead of gradients; dot-screen.js does the same for the canvases */
+@media(forced-colors:active){
+ body,.dev{background:Canvas!important}.scr{border:2px solid}.holes{display:none}.mark *{fill:CanvasText}
+ .key,.switch,.icon{background:ButtonFace!important;color:ButtonText!important}.switch,.key,.editor input{border:2px solid}
+ .switch span{background:ButtonText;border:0;top:1px;left:1px}.switch::before{display:none}.switch[aria-checked=true]{forced-color-adjust:none;background:Highlight!important;border-color:ButtonText}
+ .status::before,.err::before{forced-color-adjust:none;background:CanvasText!important;color:Canvas!important}
+ .vol input::-webkit-slider-runnable-track{forced-color-adjust:none;background:linear-gradient(90deg,Highlight calc(var(--volume,.7)*100%),Canvas 0);box-shadow:0 0 0 2px CanvasText}
+ .vol input::-webkit-slider-thumb{forced-color-adjust:none;background:ButtonText;box-shadow:0 0 0 2px Canvas}
+}
